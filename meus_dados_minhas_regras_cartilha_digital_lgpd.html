@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus Dados, Minhas Regras! — Cartilha Digital de Privacidade e LGPD</title>
+
+  <!-- Fontes Google: Inter (leitura), Plus Jakarta Sans (títulos) e Playfair Display (certificado) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#3730a3',
+              700: '#312e81',
+              800: '#1e1b4b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Biblioteca leve e confiável para geração real de QR Code em Canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onerror="window.qrCdnFailed = true;"></script>
+
+  <style>
+    /* Ajustes finos de tipografia, animações e impressão do certificado */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Compensação de scroll para o cabeçalho fixo */
+    section[id] {
+      scroll-margin-top: 5.5rem;
+    }
+
+    /* Padrão sutil editorial no Hero */
+    .hero-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Estilo decorativo do Certificado */
+    .certificate-frame {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      position: relative;
+    }
+    .certificate-inner-border {
+      border: 2px solid #cbd5e1;
+      outline: 6px solid #1e3a8a;
+      outline-offset: -12px;
+    }
+
+    /* Regras exclusivas de impressão (@media print) para imprimir APENAS o certificado limpo */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #certificate-printable,
+      #certificate-printable * {
+        visibility: visible !important;
+      }
+      #certificate-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =====================================================================
+       BARRA DE PROGRESSO DE LEITURA (FIXA NO TOPO)
+  ====================================================================== -->
+  <div class="fixed top-0 left-0 w-full h-1.5 bg-slate-200/80 z-50 no-print">
+    <div id="reading-progress-bar" class="h-full w-0 bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 transition-all duration-150"></div>
+  </div>
+
+  <!-- =====================================================================
+       NOTIFICAÇÃO TOAST (SUBSTITUI ALERT/CONFIRM)
+  ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- =====================================================================
+       CABEÇALHO FIXO DE NAVEGAÇÃO
+  ====================================================================== -->
+  <header class="sticky top-1.5 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Marca / Logo -->
+        <a href="#capa" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-700 to-blue-900 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-display font-extrabold text-slate-900 text-sm sm:text-base block">Meus Dados, Minhas Regras!</span>
+            <span class="text-[11px] font-medium text-indigo-600 hidden sm:block">Cartilha Digital • LGPD</span>
+          </div>
+        </a>
+
+        <!-- Navegação Desktop -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600">
+          <a href="#lgpd" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">LGPD</a>
+          <a href="#tipos-dados" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Dados</a>
+          <a href="#direitos" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Direitos</a>
+          <a href="#riscos" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Riscos</a>
+          <a href="#orientacoes" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Orientações</a>
+          <a href="#checklist" class="px-3 py-2 rounded-lg hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Checklist</a>
+          <a href="#quiz" class="px-3 py-2 rounded-lg text-emerald-700 font-semibold hover:bg-emerald-50 transition-colors">Quiz & Certificado</a>
+        </nav>
+
+        <!-- Ações Direitas (QR Code + Menu Mobile) -->
+        <div class="flex items-center gap-2">
+          <a href="#qrcode" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m4 0h-2m0-3v6m-4 0h4" />
+            </svg>
+            <span>QR Code</span>
+          </a>
+
+          <!-- Botão Menu Mobile -->
+          <button id="mobile-menu-btn" type="button" aria-label="Abrir menu" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+            <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Desdobrável -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+      <a href="#lgpd" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">1. O que é a LGPD?</a>
+      <a href="#tipos-dados" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">2. Tipos de Dados Pessoais</a>
+      <a href="#direitos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">3. Direitos dos Titulares</a>
+      <a href="#riscos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">4. Riscos Digitais</a>
+      <a href="#orientacoes" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">5. Orientações de Privacidade</a>
+      <a href="#checklist" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">6. Checklist de Proteção</a>
+      <a href="#quiz" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50/70">7. Quiz & Certificado Simbólico</a>
+      <a href="#qrcode" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-indigo-700 bg-indigo-50/70">8. Acesso por QR Code</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         CAPA / HERO
+    ====================================================================== -->
+    <section id="capa" class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 hero-pattern pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Texto Principal -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100/90 border border-indigo-200 text-indigo-800 text-xs sm:text-sm font-semibold tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Cartilha Digital • Privacidade e LGPD
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              Meus Dados, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 via-blue-700 to-emerald-600">Minhas Regras!</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              Um guia prático, acessível e interativo para empoderar você a compreender seus direitos garantidos pela <strong>Lei Geral de Proteção de Dados (LGPD)</strong>, reconhecer golpes digitais e proteger sua privacidade no dia a dia.
+            </p>
+
+            <!-- Botões de Ação -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#lgpd" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold shadow-lg shadow-indigo-700/20 transition-all hover:-translate-y-0.5">
+                <span>Começar Leitura</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </a>
+              <a href="#quiz" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Fazer o Quiz</span>
+              </a>
+              <a href="#qrcode" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold border border-slate-300 shadow-sm transition-all">
+                <svg class="w-4 h-4 text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m4 0h-2m0-3v6m-4 0h4" />
+                </svg>
+                <span>QR Code de Acesso</span>
+              </a>
+            </div>
+
+            <!-- Selos de Resumo Rápido -->
+            <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg">
+              <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                <div class="text-xl sm:text-2xl font-display font-extrabold text-indigo-700">9</div>
+                <div class="text-xs text-slate-600 font-medium">Direitos do Titular</div>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                <div class="text-xl sm:text-2xl font-display font-extrabold text-emerald-600">10</div>
+                <div class="text-xs text-slate-600 font-medium">Ações no Checklist</div>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                <div class="text-xl sm:text-2xl font-display font-extrabold text-amber-600">100%</div>
+                <div class="text-xs text-slate-600 font-medium">Quiz + Certificado</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartão Editorial Ilustrativo -->
+          <div class="lg:col-span-5">
+            <div class="relative bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-900/10 border border-slate-200/80">
+              <div class="absolute -top-4 -right-4 w-20 h-20 bg-emerald-100 rounded-full blur-2xl opacity-70 pointer-events-none"></div>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-indigo-900 text-white flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Jornada de Aprendizado</p>
+                    <h2 class="font-display font-bold text-slate-900 text-base">O que você vai dominar</h2>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">Lei 13.709/18</span>
+              </div>
+
+              <ul class="space-y-3.5 text-sm">
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span class="text-slate-700"><strong>Conceito de LGPD</strong>, papéis envolvidos e princípios fundamentais.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span class="text-slate-700"><strong>Tipos de dados pessoais</strong>, sensíveis, anonimizados e de menores.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span class="text-slate-700"><strong>Seus 9 direitos garantidos</strong> pelo Artigo 18 da legislação.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <span class="text-slate-700"><strong>Riscos digitais reais</strong> e como identificar golpes antes de cair neles.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
+                  <span class="text-slate-700"><strong>Checklist interativo</strong>, Quiz avaliativo e <strong>Certificado simbólico</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 1 – O QUE É A LGPD?
+    ====================================================================== -->
+    <section id="lgpd" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Cabeçalho da Seção -->
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">Seção 1 • Fundamentos</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">O que é a LGPD?</h2>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            A <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)</strong> é a legislação brasileira que estabelece regras claras sobre como empresas, órgãos públicos e pessoas podem coletar, armazenar, compartilhar e eliminar os seus dados pessoais.
+          </p>
+        </div>
+
+        <!-- Bloco Objetivo e Abrangência -->
+        <div class="grid md:grid-cols-2 gap-6 mb-12">
+          <div class="rounded-2xl bg-indigo-900 text-white p-6 sm:p-8 shadow-lg">
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-bold mb-2">Qual é o objetivo principal?</h3>
+            <p class="text-indigo-100 leading-relaxed text-sm sm:text-base">
+              Proteger os direitos fundamentais de <strong>liberdade</strong>, de <strong>privacidade</strong> e o <strong>livre desenvolvimento da personalidade</strong> de cada pessoa natural. Na prática, ela coloca o cidadão no centro do controle sobre suas próprias informações.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Quando a LGPD se aplica?</h3>
+            <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+              Vale para qualquer operação de tratamento de dados realizada em <strong>meio digital</strong> (sites, aplicativos, bancos de dados na nuvem) <strong>ou meio físico</strong> (fichas de papel, cadastros em clínicas, portarias e lojas), sempre que envolver pessoas no Brasil ou oferta de bens e serviços no país.
+            </p>
+          </div>
+        </div>
+
+        <!-- Papéis Principais na LGPD -->
+        <div class="mb-12">
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-5">Quem faz parte dessa proteção? (Papéis na LGPD)</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Você!</div>
+              <h4 class="font-display font-bold text-slate-900 text-lg mb-2">Titular</h4>
+              <p class="text-sm text-slate-600">Pessoa natural (física) a quem se referem os dados pessoais que são objeto de tratamento.</p>
+            </div>
+            <div class="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Quem decide</div>
+              <h4 class="font-display font-bold text-slate-900 text-lg mb-2">Controlador</h4>
+              <p class="text-sm text-slate-600">Empresa ou órgão público que toma as decisões sobre como e por que os seus dados serão usados.</p>
+            </div>
+            <div class="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">Quem executa</div>
+              <h4 class="font-display font-bold text-slate-900 text-lg mb-2">Operador</h4>
+              <p class="text-sm text-slate-600">Quem realiza o tratamento de dados em nome e seguindo as ordens do Controlador (ex.: sistema de folha ou nuvem).</p>
+            </div>
+            <div class="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-600 mb-1">Ponte de contato</div>
+              <h4 class="font-display font-bold text-slate-900 text-lg mb-2">Encarregado (DPO)</h4>
+              <p class="text-sm text-slate-600">Profissional indicado pelo Controlador para atender dúvidas e solicitações dos titulares e dialogar com a ANPD.</p>
+            </div>
+            <div class="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors sm:col-span-2 lg:col-span-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">Fiscalização</div>
+              <h4 class="font-display font-bold text-slate-900 text-lg mb-2">ANPD</h4>
+              <p class="text-sm text-slate-600">Autoridade Nacional de Proteção de Dados: órgão federal que zela, orienta, fiscaliza e aplica sanções sobre a LGPD.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Princípios Essenciais -->
+        <div class="rounded-3xl bg-indigo-50/70 border border-indigo-100 p-6 sm:p-8">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-indigo-950 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            5 Princípios Essenciais que toda empresa precisa cumprir
+          </h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100">
+              <h4 class="font-bold text-indigo-900 text-sm mb-1">Finalidade</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">Os dados só podem ser coletados para um propósito legítimo, específico e informado a você.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100">
+              <h4 class="font-bold text-indigo-900 text-sm mb-1">Adequação</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">O uso do dado deve ser compatível com o objetivo prometido ao titular no momento da coleta.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100">
+              <h4 class="font-bold text-indigo-900 text-sm mb-1">Necessidade</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">Coletar apenas o mínimo estritamente necessário. Nada de pedir informações exageradas sem motivo.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100">
+              <h4 class="font-bold text-indigo-900 text-sm mb-1">Transparência</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">Informações claras, acessíveis e verdadeiras sobre o que é feito com os seus dados.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100 sm:col-span-2 lg:col-span-1">
+              <h4 class="font-bold text-indigo-900 text-sm mb-1">Segurança</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">Uso de medidas técnicas e administrativas para evitar vazamentos, invasões ou perdas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 2 – TIPOS DE DADOS PESSOAIS
+    ====================================================================== -->
+    <section id="tipos-dados" class="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3">Seção 2 • Classificação</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Tipos de Dados Pessoais</h2>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            Nem todo dado tem o mesmo nível de risco. A LGPD classifica as informações em categorias para garantir que dados mais delicados recebam uma camada extra de proteção.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Card 1: Dados Pessoais -->
+          <article class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Proteção Padrão</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Dados Pessoais</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                Qualquer informação relacionada a uma pessoa natural <strong>identificada</strong> ou <strong>identificável</strong> (mesmo que combinada com outras informações).
+              </p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+              <p class="text-xs font-bold uppercase text-slate-500 mb-2">Exemplos práticos:</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">Nome completo</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">CPF e RG</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">E-mail e Telefone</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">Endereço residencial</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">Endereço IP</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">Geolocalização (GPS)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Dados Pessoais Sensíveis -->
+          <article class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-rose-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">Proteção Reforçada</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Dados Pessoais Sensíveis</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                Informações íntimas que, se vazadas ou usadas indevidamente, podem gerar <strong>discriminação</strong> ou graves prejuízos ao titular. Exigem bases legais mais rígidas.
+              </p>
+            </div>
+            <div class="bg-rose-50/60 rounded-2xl p-4 border border-rose-100">
+              <p class="text-xs font-bold uppercase text-rose-700 mb-2">Exemplos na lei:</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Origem racial ou étnica</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Convicção religiosa</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Opinião política</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Filiação sindical</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Dados de saúde</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Vida sexual</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700">Genéticos e Biométricos</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Dados Anonimizados -->
+          <article class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Sem Identificação</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Dados Anonimizados</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                São dados que passaram por processos técnicos que removem qualquer vínculo com o titular, impedindo sua identificação por meios técnicos razoáveis. Enquanto irreversíveis, não são considerados dados pessoais.
+              </p>
+            </div>
+            <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-100">
+              <p class="text-xs font-bold uppercase text-emerald-800 mb-1">Exemplo prático:</p>
+              <p class="text-xs sm:text-sm text-slate-700">Pesquisa estatística dizendo que "62% dos moradores de um bairro usam transporte público", sem revelar quem respondeu.</p>
+            </div>
+          </article>
+
+          <!-- Card 4: Dados de Crianças e Adolescentes -->
+          <article class="bg-white rounded-3xl p-6 sm:p-8 border border-amber-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">Atenção Especial</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Dados de Crianças e Adolescentes</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                Devem ser tratados sempre no <strong>melhor interesse</strong> da criança ou do adolescente. Para crianças (menores de 12 anos), exige-se <strong>consentimento específico e em destaque</strong> dado por pelo menos um dos pais ou responsável legal.
+              </p>
+            </div>
+            <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-100">
+              <p class="text-xs font-bold uppercase text-amber-800 mb-1">Dica importante:</p>
+              <p class="text-xs sm:text-sm text-slate-700">Jogos e apps infantis não podem exigir dados pessoais além do estritamente necessário para a atividade.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 3 – DIREITOS DOS TITULARES (ART. 18 DA LGPD)
+    ====================================================================== -->
+    <section id="direitos" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3">Seção 3 • Artigo 18 da LGPD</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Seus 9 Direitos como Titular</h2>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            Você tem o poder de exigir transparência e controle das empresas e órgãos públicos a qualquer momento e de forma gratuita. Conheça os 9 direitos essenciais garantidos pelo Art. 18:
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Direito 1 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">01</span>
+              <h3 class="font-display font-bold text-slate-900">Confirmação de Tratamento</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Perguntar a qualquer empresa se ela possui e trata dados pessoais seus em seus sistemas.</p>
+          </div>
+
+          <!-- Direito 2 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">02</span>
+              <h3 class="font-display font-bold text-slate-900">Acesso aos Dados</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Solicitar uma cópia clara e completa de todos os dados pessoais que a instituição guarda sobre você.</p>
+          </div>
+
+          <!-- Direito 3 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">03</span>
+              <h3 class="font-display font-bold text-slate-900">Correção de Dados</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Pedir a atualização ou retificação imediata de dados incompletos, inexatos ou desatualizados.</p>
+          </div>
+
+          <!-- Direito 4 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">04</span>
+              <h3 class="font-display font-bold text-slate-900">Anonimização, Bloqueio ou Eliminação</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Exigir que dados desnecessários, excessivos ou tratados em desconformidade com a lei sejam anonimizados, bloqueados ou apagados.</p>
+          </div>
+
+          <!-- Direito 5 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">05</span>
+              <h3 class="font-display font-bold text-slate-900">Portabilidade dos Dados</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Transferir seus dados pessoais de um fornecedor de serviço ou produto para outro, conforme regulamentação da ANPD.</p>
+          </div>
+
+          <!-- Direito 6 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">06</span>
+              <h3 class="font-display font-bold text-slate-900">Eliminação (com Consentimento)</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Solicitar a exclusão definitiva dos dados pessoais que foram coletados com base no seu consentimento (salvo obrigações legais).</p>
+          </div>
+
+          <!-- Direito 7 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">07</span>
+              <h3 class="font-display font-bold text-slate-900">Informação sobre Compartilhamento</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Saber exatamente com quais entidades públicas e privadas o Controlador compartilhou os seus dados.</p>
+          </div>
+
+          <!-- Direito 8 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">08</span>
+              <h3 class="font-display font-bold text-slate-900">Informação sobre Recusa</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Ser informado claramente sobre a possibilidade de não fornecer consentimento e quais seriam as consequências dessa negativa.</p>
+          </div>
+
+          <!-- Direito 9 -->
+          <div class="group rounded-2xl p-6 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white font-display font-bold text-sm flex items-center justify-center">09</span>
+              <h3 class="font-display font-bold text-slate-900">Revogação do Consentimento</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">Mudar de ideia e retirar sua autorização de uso de dados a qualquer momento, de maneira fácil e gratuita.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 4 – EXEMPLOS DE RISCOS DIGITAIS
+    ====================================================================== -->
+    <section id="riscos" class="py-16 sm:py-20 bg-gradient-to-b from-amber-50/50 via-rose-50/30 to-slate-50 border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider mb-3">Seção 4 • Alerta de Segurança</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Exemplos de Riscos Digitais</h2>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            Conhecer as armadilhas mais comuns na internet é o primeiro passo para não se tornar vítima. Veja os 6 principais riscos digitais e saiba como se defender de cada um.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Risco 1 -->
+          <div class="bg-white rounded-3xl p-6 border border-rose-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Alerta Alto
+                </span>
+                <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Phishing e Smishing</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                E-mails (<em>phishing</em>) ou mensagens de SMS/WhatsApp (<em>smishing</em>) falsas fingindo ser bancos, Correios ou lojas para fazer você clicar em links e digitar senhas ou dados do cartão.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Desconfie de links encurtados, erros de ortografia e promessas milagrosas. Acesse sempre pelo aplicativo oficial do banco ou loja.</p>
+            </div>
+          </div>
+
+          <!-- Risco 2 -->
+          <div class="bg-white rounded-3xl p-6 border border-rose-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Alerta Alto
+                </span>
+                <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Engenharia Social</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Manipulação psicológica baseada em urgência ou confiança: golpe do falso familiar pedindo Pix no WhatsApp, falsa central de atendimento ou falso prêmio.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Nunca aja sob pressão. Se um familiar pedir dinheiro de um número novo, faça uma ligação de voz ou vídeo para confirmar a identidade.</p>
+            </div>
+          </div>
+
+          <!-- Risco 3 -->
+          <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Risco Frequente
+                </span>
+                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Vazamento de Dados</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Exposição acidental ou invasão a bancos de dados de empresas, deixando CPF, e-mails, senhas e telefones de clientes acessíveis a criminosos.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Cadastre apenas o necessário, monitore seu CPF (ex.: Registrato do Banco Central) e troque imediatamente senhas de serviços afetados.</p>
+            </div>
+          </div>
+
+          <!-- Risco 4 -->
+          <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Risco de Rede
+                </span>
+                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Redes Wi-Fi Públicas</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Redes abertas em aeroportos, cafés e shoppings podem ser monitoradas ou falsificadas por invasores para interceptar o tráfego de dados do seu aparelho.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Evite acessar bancos, fazer compras ou digitar senhas em Wi-Fi público. Prefira seus dados móveis (4G/5G) ou uma VPN confiável.</p>
+            </div>
+          </div>
+
+          <!-- Risco 5 -->
+          <div class="bg-white rounded-3xl p-6 border border-rose-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Golpe em Alta
+                </span>
+                <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Quishing e Apps Abusivos</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                <em>Quishing</em> usa QR Codes falsos colados em boletos ou cartazes que levam a sites maliciosos. Já apps abusivos pedem permissões desnecessárias (microfone, contatos, GPS) para coletar seus dados.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Confira o endereço (URL) antes de abrir um QR Code e baixe apps apenas em lojas oficiais, revisando cada permissão solicitada.</p>
+            </div>
+          </div>
+
+          <!-- Risco 6 -->
+          <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Risco Crítico
+                </span>
+                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Reutilização de Senhas</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Usar a mesma senha em vários sites cria um efeito dominó: se uma única loja sofrer vazamento, invasores testam o mesmo e-mail e senha no seu banco e redes sociais.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5">
+              <p class="text-xs font-bold text-emerald-800 uppercase mb-1">Como reconhecer e evitar:</p>
+              <p class="text-xs text-slate-700 leading-relaxed">Use senhas únicas e longas para cada serviço com ajuda de um gerenciador de senhas confiável e ative sempre o 2FA.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 5 – ORIENTAÇÕES DE PRIVACIDADE
+    ====================================================================== -->
+    <section id="orientacoes" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3">Seção 5 • Boas Práticas</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Orientações Práticas de Privacidade</h2>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            Pequenos hábitos diários fazem uma enorme diferença na proteção da sua vida digital. Coloque estas 6 orientações em prática hoje mesmo:
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-700 text-white flex items-center justify-center font-display font-bold mb-4">1</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Senhas Fortes e Gerenciadores</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Crie senhas com pelo menos <strong>12 caracteres</strong> misturando letras maiúsculas, minúsculas, números e símbolos — ou use frases-senha. Utilize um gerenciador de senhas para nunca repeti-las.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-display font-bold mb-4">2</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Autenticação em Dois Fatores (2FA)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Ative o 2FA em e-mail, WhatsApp, redes sociais e bancos. Prefira aplicativos autenticadores ou chaves de segurança em vez de SMS, pois oferecem uma barreira extra mesmo se sua senha vazar.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-700 text-white flex items-center justify-center font-display font-bold mb-4">3</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Permissões de Apps e Redes Sociais</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Revise periodicamente quais aplicativos acessam sua câmera, microfone, contatos e localização. Nas redes sociais, limite quem pode ver suas postagens, telefone e data de nascimento.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-display font-bold mb-4">4</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Cookies e Avisos de Privacidade</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Ao entrar em um site, não clique automaticamente em "Aceitar todos". Use a opção de gerenciar cookies para permitir apenas os essenciais e leia os tópicos principais do Aviso de Privacidade.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-700 text-white flex items-center justify-center font-display font-bold mb-4">5</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Mantenha Sistemas Atualizados</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Atualizações de celular (Android/iOS), computador, navegador e aplicativos corrigem falhas críticas de segurança. Ative as atualizações automáticas sempre que possível.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-slate-50 border border-slate-200/90 hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-display font-bold mb-4">6</div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Cuidado com CPF e Cadastros</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Antes de informar seu CPF em farmácias, lojas ou sorteios, pergunte <strong>para que ele será usado</strong>. Você tem direito de recusar fornecer dados extras que não sejam indispensáveis para a compra.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 6 – CHECKLIST INTERATIVO DE PROTEÇÃO
+    ====================================================================== -->
+    <section id="checklist" class="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/70">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-3">Seção 6 • Autoavaliação</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">Checklist Interativo de Proteção</h2>
+          <p class="text-slate-600 text-base">
+            Marque as ações que você já realiza no seu dia a dia. Seu progresso é salvo automaticamente neste dispositivo!
+          </p>
+        </div>
+
+        <!-- Painel de Progresso -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-slate-200/60 border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-3 mb-1">
+                <span class="text-sm font-semibold text-slate-500">Nível de Proteção:</span>
+                <span id="checklist-level-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Atenção</span>
+              </div>
+              <p id="checklist-counter-text" class="text-2xl font-display font-extrabold text-slate-900">0 de 10 ações concluídas (0%)</p>
+            </div>
+            <button id="reset-checklist-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reiniciar Checklist</span>
+            </button>
+          </div>
+
+          <!-- Barra de Progresso -->
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden mb-7">
+            <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-300"></div>
+          </div>
+
+          <!-- Lista de 10 Itens (Renderizada via JS) -->
+          <div id="checklist-items-container" class="grid sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 7 (DIFERENCIAL 1) – QUIZ INTERATIVO + CERTIFICADO SIMBÓLICO
+    ====================================================================== -->
+    <section id="quiz" class="py-16 sm:py-20 bg-gradient-to-b from-indigo-950 via-indigo-900 to-slate-900 text-white">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10 no-print">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">Diferencial 1 • Teste seus Conhecimentos</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-3">Quiz + Certificado Simbólico</h2>
+          <p class="text-indigo-200 text-base">
+            Responda às 6 perguntas sobre a cartilha. Acertando <strong>4 ou mais questões (66%+)</strong>, você desbloqueia seu Certificado Simbólico de Conclusão pronto para imprimir ou salvar em PDF!
+          </p>
+        </div>
+
+        <!-- Cartão do Quiz -->
+        <div id="quiz-card" class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl no-print">
+          <!-- Cabeçalho do Quiz -->
+          <div id="quiz-header" class="flex items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-100">
+            <span id="quiz-progress-label" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-700">Pergunta 1 de 6</span>
+            <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">Acertos: 0</span>
+          </div>
+
+          <!-- Corpo da Pergunta -->
+          <div id="quiz-question-area">
+            <h3 id="quiz-question-text" class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-6 leading-snug"></h3>
+            <div id="quiz-options-container" class="space-y-3"></div>
+
+            <!-- Feedback Imediato -->
+            <div id="quiz-feedback-box" class="hidden mt-6 rounded-2xl p-4 border text-sm leading-relaxed"></div>
+
+            <!-- Botão Próxima Pergunta -->
+            <div class="mt-6 flex justify-end">
+              <button id="quiz-next-btn" type="button" class="hidden inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold shadow-md transition-all">
+                <span id="quiz-next-btn-text">Próxima Pergunta</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tela de Resultado Final do Quiz -->
+          <div id="quiz-result-area" class="hidden text-center py-4">
+            <div id="quiz-result-icon" class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"></div>
+            <h3 id="quiz-result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2"></h3>
+            <p id="quiz-result-summary" class="text-slate-600 text-base mb-6 max-w-lg mx-auto"></p>
+
+            <!-- Formulário para gerar certificado (Apenas se aprovado >= 4/6) -->
+            <form id="certificate-form" class="hidden max-w-md mx-auto bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 mb-6 text-left">
+              <label for="participant-name-input" class="block text-sm font-bold text-indigo-950 mb-1.5">Digite seu Nome Completo para o Certificado:</label>
+              <input id="participant-name-input" type="text" required minlength="3" maxlength="80" placeholder="Ex.: Maria Clara Silva" class="w-full px-4 py-3 rounded-xl border border-indigo-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 mb-3" />
+              <button type="submit" class="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition-colors flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span>Gerar Certificado Simbólico</span>
+              </button>
+            </form>
+
+            <button id="quiz-retry-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Refazer o Quiz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             CERTIFICADO SIMBÓLICO DE CONCLUSÃO (IMPRIMÍVEL)
+        ================================================================== -->
+        <div id="certificate-section" class="hidden mt-10">
+          <!-- Botões de ação acima do certificado -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+            <span class="text-sm font-semibold text-emerald-300 flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Seu certificado foi gerado com sucesso!
+            </span>
+            <button id="print-certificate-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Imprimir / Salvar PDF</span>
+            </button>
+          </div>
+
+          <!-- Área Imprimível do Diploma -->
+          <div id="certificate-printable" class="certificate-frame rounded-3xl p-4 sm:p-6 shadow-2xl text-slate-900">
+            <div class="certificate-inner-border rounded-2xl px-6 py-10 sm:px-14 sm:py-14 text-center relative overflow-hidden">
+              <!-- Detalhes de canto -->
+              <div class="flex justify-center mb-4">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-800 to-blue-950 text-amber-300 flex items-center justify-center shadow-lg border-4 border-amber-300/60">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 mb-2">Certificado Simbólico de Conclusão</p>
+              <h3 class="font-serif text-2xl sm:text-4xl font-bold text-slate-900 mb-6">Meus Dados, Minhas Regras!</h3>
+
+              <p class="text-sm sm:text-base text-slate-600 mb-3">Certificamos, para fins educativos e simbólicos, que</p>
+
+              <p id="cert-name-display" class="font-serif italic text-3xl sm:text-4xl font-bold text-indigo-900 border-b-2 border-indigo-200 inline-block px-6 pb-2 mb-5">Nome do Participante</p>
+
+              <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed mb-8">
+                concluiu com êxito a leitura e o quiz interativo da <strong>Cartilha Digital de Privacidade e Proteção de Dados Pessoais (LGPD)</strong>, demonstrando domínio sobre direitos dos titulares, classificação de dados e boas práticas de segurança digital, com aproveitamento de <strong id="cert-score-display" class="text-emerald-700">6/6 (100%)</strong>.
+              </p>
+
+              <!-- Rodapé do Certificado -->
+              <div class="grid sm:grid-cols-3 gap-6 items-end pt-6 border-t border-slate-200 text-xs sm:text-sm">
+                <div class="text-center sm:text-left">
+                  <p class="text-slate-400 uppercase text-[11px] font-bold tracking-wider">Data de Emissão</p>
+                  <p id="cert-date-display" class="font-semibold text-slate-800 mt-0.5">--/--/----</p>
+                </div>
+
+                <div class="text-center">
+                  <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Guardião da Privacidade
+                  </div>
+                </div>
+
+                <div class="text-center sm:text-right">
+                  <p class="text-slate-400 uppercase text-[11px] font-bold tracking-wider">Código Simbólico</p>
+                  <p id="cert-code-display" class="font-mono font-bold text-indigo-800 mt-0.5">MDMR-2026-0000</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 8 (DIFERENCIAL 2) – ACESSO À CARTILHA POR QR CODE
+    ====================================================================== -->
+    <section id="qrcode" class="py-16 sm:py-20 bg-white border-t border-slate-200/70 no-print">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-br from-slate-50 to-indigo-50/70 rounded-3xl p-6 sm:p-10 border border-indigo-100 shadow-lg">
+          <div class="grid md:grid-cols-12 gap-8 items-center">
+            <!-- Informações e Formulário de URL -->
+            <div class="md:col-span-7 space-y-5">
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider">Diferencial 2 • Compartilhamento Rápido</span>
+              <h2 class="font-display text-3xl font-extrabold text-slate-900">Acesso à Cartilha por QR Code</h2>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Compartilhe a cartilha <strong>"Meus Dados, Minhas Regras!"</strong> em apresentações, salas de aula, murais ou materiais impressos. Aponte a câmera do celular para o código ao lado ou personalize abaixo o link onde sua cartilha está hospedada.
+              </p>
+
+              <div class="space-y-2.5">
+                <label for="qr-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600">URL de Destino da Cartilha:</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="qr-url-input" type="url" placeholder="https://meusdadosminhasregras.edu.br/cartilha" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+                  <button id="qr-update-btn" type="button" class="px-5 py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm shadow-sm transition-colors shrink-0">
+                    Atualizar QR
+                  </button>
+                </div>
+                <p id="qr-url-hint" class="text-xs text-slate-500"></p>
+              </div>
+
+              <!-- Botões de Ação (Baixar PNG e Copiar Link) -->
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button id="qr-download-btn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Baixar QR Code (PNG)</span>
+                </button>
+                <button id="qr-copy-btn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm shadow-sm transition-colors">
+                  <svg class="w-4 h-4 text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copiar Link</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas do QR Code -->
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div class="bg-white p-5 rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center">
+                <canvas id="qr-canvas" width="240" height="240" class="w-56 h-56 sm:w-60 sm:h-60 rounded-xl"></canvas>
+                <p class="mt-3 text-xs font-bold text-indigo-900 tracking-wide uppercase">Meus Dados, Minhas Regras!</p>
+                <p class="text-[11px] text-slate-500">Escaneie para acessar a cartilha</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       RODAPÉ
+  ====================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="text-center sm:text-left">
+        <p class="font-display font-bold text-white text-base">Meus Dados, Minhas Regras!</p>
+        <p class="text-xs text-slate-400 mt-0.5">Cartilha Digital Educativa sobre Privacidade e Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <a href="#capa" class="hover:text-white transition-colors">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LÓGICA INTERATIVA (JAVASCRIPT)
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. UTILITÁRIO DE NOTIFICAÇÕES TOAST (SEM ALERT/CONFIRM)
+      -------------------------------------------------------------------- */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-indigo-900 text-white'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      /* -------------------------------------------------------------------
+         2. BARRA DE PROGRESSO DE LEITURA E MENU MOBILE
+      -------------------------------------------------------------------- */
+      const progressBar = document.getElementById('reading-progress-bar');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        if (progressBar) progressBar.style.width = `${progress}%`;
+      }, { passive: true });
+
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      function toggleMobileMenu(forceClose = false) {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        if (forceClose || !isHidden) {
+          mobileMenu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        } else {
+          mobileMenu.classList.remove('hidden');
+          iconOpen.classList.add('hidden');
+          iconClose.classList.remove('hidden');
+        }
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+      }
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => toggleMobileMenu(true));
+      });
+
+      /* -------------------------------------------------------------------
+         3. CHECKLIST INTERATIVO DE PROTEÇÃO (LOCALSTORAGE)
+      -------------------------------------------------------------------- */
+      const CHECKLIST_STORAGE_KEY = 'mdmr_lgpd_checklist_v1';
+      const checklistData = [
+        'Uso senhas fortes (12+ caracteres) e diferentes para cada conta.',
+        'Ativei a autenticação em dois fatores (2FA) no e-mail, WhatsApp e bancos.',
+        'Reviso as permissões de câmera, microfone e GPS nos aplicativos do celular.',
+        'Evito acessar aplicativos bancários ou digitar senhas em redes Wi-Fi públicas.',
+        'Mantenho o sistema operacional e os aplicativos sempre atualizados.',
+        'Verifico o remetente e o link antes de clicar em mensagens de bancos ou entregas.',
+        'Confirmo por ligação ou vídeo quando um familiar pede dinheiro por mensagem.',
+        'Personalizo as configurações de privacidade das minhas redes sociais.',
+        'Recuso cookies não essenciais e verifico para que meu CPF está sendo pedido.',
+        'Sei que posso solicitar acesso, correção ou exclusão dos meus dados via LGPD.'
+      ];
+
+      let checkedIndices = [];
+      try {
+        const saved = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        if (saved) checkedIndices = JSON.parse(saved);
+      } catch (e) {
+        checkedIndices = [];
+      }
+
+      const checklistContainer = document.getElementById('checklist-items-container');
+      const checklistProgressBar = document.getElementById('checklist-progress-bar');
+      const checklistCounterText = document.getElementById('checklist-counter-text');
+      const checklistLevelBadge = document.getElementById('checklist-level-badge');
+      const resetChecklistBtn = document.getElementById('reset-checklist-btn');
+
+      function updateChecklistSummary() {
+        const total = checklistData.length;
+        const count = checkedIndices.length;
+        const percent = Math.round((count / total) * 100);
+
+        checklistProgressBar.style.width = `${percent}%`;
+        checklistCounterText.textContent = `${count} de ${total} ações concluídas (${percent}%)`;
+
+        // Define nível de proteção
+        let levelText = 'Atenção';
+        let badgeClasses = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+
+        if (percent >= 90) {
+          levelText = 'Guardião dos Dados';
+          badgeClasses = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        } else if (percent >= 60) {
+          levelText = 'Bem Protegido';
+          badgeClasses = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800';
+        } else if (percent >= 30) {
+          levelText = 'Em Evolução';
+          badgeClasses = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        }
+
+        checklistLevelBadge.textContent = levelText;
+        checklistLevelBadge.className = badgeClasses;
+
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checkedIndices));
+        } catch (e) {
+          // Ignora silenciosamente se localStorage estiver bloqueado
+        }
+      }
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = '';
+        checklistData.forEach((text, index) => {
+          const isChecked = checkedIndices.includes(index);
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all select-none ${
+            isChecked
+              ? 'bg-emerald-50/70 border-emerald-300 shadow-sm'
+              : 'bg-slate-50/70 border-slate-200 hover:border-indigo-300 hover:bg-white'
+          }`;
+
+          label.innerHTML = `
+            <input type="checkbox" ${isChecked ? 'checked' : ''} data-index="${index}" class="mt-0.5 w-5 h-5 rounded-md text-emerald-600 border-slate-300 focus:ring-emerald-500 shrink-0 cursor-pointer accent-emerald-600" />
+            <span class="text-sm leading-snug ${isChecked ? 'text-emerald-950 font-medium line-through decoration-emerald-400/70' : 'text-slate-700'}">${text}</span>
+          `;
+
+          const checkbox = label.querySelector('input');
+          checkbox.addEventListener('change', () => {
+            if (checkbox.checked) {
+              if (!checkedIndices.includes(index)) checkedIndices.push(index);
+            } else {
+              checkedIndices = checkedIndices.filter((i) => i !== index);
+            }
+            renderChecklist();
+            updateChecklistSummary();
+          });
+
+          checklistContainer.appendChild(label);
+        });
+      }
+
+      if (resetChecklistBtn) {
+        resetChecklistBtn.addEventListener('click', () => {
+          checkedIndices = [];
+          renderChecklist();
+          updateChecklistSummary();
+          showToast('Checklist reiniciado com sucesso.', 'info');
+        });
+      }
+
+      renderChecklist();
+      updateChecklistSummary();
+
+      /* -------------------------------------------------------------------
+         4. QUIZ INTERATIVO (6 PERGUNTAS) + CERTIFICADO SIMBÓLICO
+      -------------------------------------------------------------------- */
+      const quizQuestions = [
+        {
+          question: '1. Sobre a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018), qual afirmação está correta?',
+          options: [
+            'Ela se aplica apenas a dados coletados em redes sociais e sites da internet.',
+            'Ela protege dados pessoais tratados tanto em meio digital quanto em meio físico (como fichas de papel).',
+            'Ela vale somente para empresas privadas, não se aplicando a órgãos públicos.',
+            'Ela proíbe qualquer empresa de coletar o nome ou e-mail dos clientes.'
+          ],
+          correct: 1,
+          explanation: 'Correto! A LGPD vale para qualquer tratamento de dados pessoais realizado no Brasil, seja em meio digital ou em documentos físicos, tanto por empresas privadas quanto pelo poder público.'
+        },
+        {
+          question: '2. Qual dos conjuntos abaixo contém apenas exemplos de Dados Pessoais Sensíveis segundo a LGPD?',
+          options: [
+            'Nome completo, endereço residencial e número de telefone.',
+            'CEP, placa do carro e endereço de e-mail corporativo.',
+            'Dados de saúde, origem racial/étnica, convicção religiosa e dados biométricos.',
+            'Histórico de compras em supermercado e modelo do celular.'
+          ],
+          correct: 2,
+          explanation: 'Exato! Dados sobre saúde, origem racial ou étnica, religião, opinião política, filiação sindical, vida sexual, genética e biometria são classificados como sensíveis por apresentarem maior risco de discriminação.'
+        },
+        {
+          question: '3. Pelo Artigo 18 da LGPD, o que você pode fazer caso uma empresa mantenha seus dados desatualizados ou você não queira mais que ela use seu consentimento?',
+          options: [
+            'Nada, pois após aceitar o cadastro os dados pertencem para sempre à empresa.',
+            'Exigir gratuitamente a correção dos dados e revogar seu consentimento a qualquer momento.',
+            'Apenas pagar uma taxa administrativa para solicitar o bloqueio dos dados.',
+            'Esperar cinco anos até que o cadastro expire automaticamente.'
+          ],
+          correct: 1,
+          explanation: 'Muito bem! A correção de dados inexatos/desatualizados e a revogação do consentimento são direitos fundamentais do titular previstos no Art. 18 da LGPD, exercidos de forma gratuita.'
+        },
+        {
+          question: '4. Você recebe um SMS dizendo que sua conta bancária será bloqueada em 10 minutos se você não clicar em um link encurtado e confirmar sua senha. Esse golpe é um exemplo clássico de:',
+          options: [
+            'Anonimização de dados.',
+            'Portabilidade garantida pela ANPD.',
+            'Smishing / Phishing aliado à engenharia social (senso de urgência).',
+            'Autenticação em dois fatores (2FA).'
+          ],
+          correct: 2,
+          explanation: 'Perfeito! Mensagens falsas por SMS (smishing) ou e-mail (phishing) que usam urgência para roubar senhas são golpes clássicos. Nunca clique no link: procure sempre o canal oficial.'
+        },
+        {
+          question: '5. Qual é a melhor prática de privacidade ao usar redes Wi-Fi públicas em aeroportos, shoppings ou cafeterias?',
+          options: [
+            'Aproveitar a conexão gratuita para pagar boletos e acessar o aplicativo do banco.',
+            'Evitar operações sensíveis e digitação de senhas em Wi-Fi público, preferindo dados móveis (4G/5G) ou VPN.',
+            'Usar a mesma senha do banco para fazer login na rede Wi-Fi.',
+            'Desativar o bloqueio de tela do celular para navegar mais rápido.'
+          ],
+          correct: 1,
+          explanation: 'Isso mesmo! Redes Wi-Fi abertas podem ser monitoradas ou falsificadas. Para transações bancárias e logins importantes, utilize sempre seus dados móveis ou uma VPN confiável.'
+        },
+        {
+          question: '6. Por que ativar a Autenticação em Dois Fatores (2FA) é uma das medidas mais importantes de proteção digital?',
+          options: [
+            'Porque dispensa o uso de qualquer senha nas suas contas.',
+            'Porque impede que sites exibam banners de cookies.',
+            'Porque cria uma segunda barreira de verificação, protegendo sua conta mesmo que sua senha vaze.',
+            'Porque aumenta a velocidade da internet no celular.'
+          ],
+          correct: 2,
+          explanation: 'Excelente! Com o 2FA ativado, mesmo que um invasor descubra sua senha, ele não conseguirá entrar na sua conta sem o segundo código temporário gerado no seu dispositivo.'
+        }
+      ];
+
+      let currentQuestionIdx = 0;
+      let quizScore = 0;
+      let questionAnswered = false;
+
+      const quizProgressLabel = document.getElementById('quiz-progress-label');
+      const quizScoreBadge = document.getElementById('quiz-score-badge');
+      const quizQuestionArea = document.getElementById('quiz-question-area');
+      const quizQuestionText = document.getElementById('quiz-question-text');
+      const quizOptionsContainer = document.getElementById('quiz-options-container');
+      const quizFeedbackBox = document.getElementById('quiz-feedback-box');
+      const quizNextBtn = document.getElementById('quiz-next-btn');
+      const quizNextBtnText = document.getElementById('quiz-next-btn-text');
+
+      const quizResultArea = document.getElementById('quiz-result-area');
+      const quizResultIcon = document.getElementById('quiz-result-icon');
+      const quizResultTitle = document.getElementById('quiz-result-title');
+      const quizResultSummary = document.getElementById('quiz-result-summary');
+      const certificateForm = document.getElementById('certificate-form');
+      const participantNameInput = document.getElementById('participant-name-input');
+      const quizRetryBtn = document.getElementById('quiz-retry-btn');
+
+      const certificateSection = document.getElementById('certificate-section');
+      const certNameDisplay = document.getElementById('cert-name-display');
+      const certScoreDisplay = document.getElementById('cert-score-display');
+      const certDateDisplay = document.getElementById('cert-date-display');
+      const certCodeDisplay = document.getElementById('cert-code-display');
+      const printCertificateBtn = document.getElementById('print-certificate-btn');
+
+      function renderQuizQuestion() {
+        questionAnswered = false;
+        const q = quizQuestions[currentQuestionIdx];
+
+        quizProgressLabel.textContent = `Pergunta ${currentQuestionIdx + 1} de ${quizQuestions.length}`;
+        quizScoreBadge.textContent = `Acertos: ${quizScore}`;
+        quizQuestionText.textContent = q.question;
+
+        quizFeedbackBox.classList.add('hidden');
+        quizNextBtn.classList.add('hidden');
+        quizOptionsContainer.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 transition-all flex items-start gap-3.5 group';
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 group-hover:border-indigo-400 group-hover:text-indigo-700">${letters[idx]}</span>
+            <span class="text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>
+          `;
+
+          btn.addEventListener('click', () => handleOptionSelect(idx));
+          quizOptionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleOptionSelect(selectedIdx) {
+        if (questionAnswered) return;
+        questionAnswered = true;
+
+        const q = quizQuestions[currentQuestionIdx];
+        const isCorrect = selectedIdx === q.correct;
+        if (isCorrect) quizScore++;
+
+        quizScoreBadge.textContent = `Acertos: ${quizScore}`;
+
+        // Destaca visualmente as opções
+        const buttons = quizOptionsContainer.querySelectorAll('button');
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('hover:bg-indigo-50', 'hover:border-indigo-300');
+          if (idx === q.correct) {
+            btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5';
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 flex items-start gap-3.5';
+          } else {
+            btn.className = 'w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50/50 opacity-60 flex items-start gap-3.5';
+          }
+        });
+
+        // Mostra explicação imediata
+        quizFeedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          quizFeedbackBox.className = 'mt-6 rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm leading-relaxed';
+          quizFeedbackBox.innerHTML = `<strong class="text-emerald-700">✓ Resposta correta!</strong> ${q.explanation}`;
+        } else {
+          quizFeedbackBox.className = 'mt-6 rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-950 text-sm leading-relaxed';
+          quizFeedbackBox.innerHTML = `<strong class="text-rose-700">✕ Ops, não foi dessa vez.</strong> ${q.explanation}`;
+        }
+
+        quizNextBtnText.textContent = currentQuestionIdx === quizQuestions.length - 1 ? 'Ver Resultado Final' : 'Próxima Pergunta';
+        quizNextBtn.classList.remove('hidden');
+      }
+
+      function showQuizResult() {
+        quizQuestionArea.classList.add('hidden');
+        document.getElementById('quiz-header').classList.add('hidden');
+        quizResultArea.classList.remove('hidden');
+
+        const total = quizQuestions.length;
+        const percent = Math.round((quizScore / total) * 100);
+        const passed = quizScore >= 4; // >= 66%
+
+        if (passed) {
+          quizResultIcon.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center bg-emerald-100 text-emerald-600';
+          quizResultIcon.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+          quizResultTitle.textContent = `Parabéns! Você acertou ${quizScore} de ${total} (${percent}%)`;
+          quizResultSummary.textContent = 'Você atingiu a pontuação mínima de aprovação e desbloqueou o Certificado Simbólico de Conclusão da Cartilha Digital!';
+          certificateForm.classList.remove('hidden');
+        } else {
+          quizResultIcon.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center bg-amber-100 text-amber-600';
+          quizResultIcon.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+          quizResultTitle.textContent = `Você acertou ${quizScore} de ${total} (${percent}%)`;
+          quizResultSummary.textContent = 'Para emitir o certificado simbólico é necessário acertar pelo menos 4 perguntas (66%). Dê uma revisada rápida na cartilha e tente novamente!';
+          certificateForm.classList.add('hidden');
+          certificateSection.classList.add('hidden');
+        }
+      }
+
+      quizNextBtn.addEventListener('click', () => {
+        if (currentQuestionIdx < quizQuestions.length - 1) {
+          currentQuestionIdx++;
+          renderQuizQuestion();
+        } else {
+          showQuizResult();
+        }
+      });
+
+      quizRetryBtn.addEventListener('click', () => {
+        currentQuestionIdx = 0;
+        quizScore = 0;
+        quizResultArea.classList.add('hidden');
+        certificateSection.classList.add('hidden');
+        document.getElementById('quiz-header').classList.remove('hidden');
+        quizQuestionArea.classList.remove('hidden');
+        renderQuizQuestion();
+      });
+
+      // Geração do Certificado Simbólico
+      certificateForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = participantNameInput.value.trim();
+        if (name.length < 3) {
+          showToast('Por favor, informe seu nome completo.', 'error');
+          return;
+        }
+
+        const total = quizQuestions.length;
+        const percent = Math.round((quizScore / total) * 100);
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+
+        // Gera código simbólico de validação
+        const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const validationCode = `MDMR-${now.getFullYear()}-${randomPart}`;
+
+        certNameDisplay.textContent = name;
+        certScoreDisplay.textContent = `${quizScore}/${total} (${percent}%)`;
+        certDateDisplay.textContent = formattedDate;
+        certCodeDisplay.textContent = validationCode;
+
+        certificateSection.classList.remove('hidden');
+        certificateSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Certificado simbólico gerado com sucesso!', 'success');
+      });
+
+      printCertificateBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      renderQuizQuestion();
+
+      /* -------------------------------------------------------------------
+         5. GERADOR DE QR CODE REAL EM CANVAS + DOWNLOAD PNG
+      -------------------------------------------------------------------- */
+      const qrUrlInput = document.getElementById('qr-url-input');
+      const qrUrlHint = document.getElementById('qr-url-hint');
+      const qrUpdateBtn = document.getElementById('qr-update-btn');
+      const qrDownloadBtn = document.getElementById('qr-download-btn');
+      const qrCopyBtn = document.getElementById('qr-copy-btn');
+      const qrCanvas = document.getElementById('qr-canvas');
+
+      const FALLBACK_URL = 'https://meusdadosminhasregras.edu.br/cartilha-lgpd';
+
+      // Define URL inicial inteligente (usa a URL real se for http/https; caso contrário, usa link editável)
+      function getInitialQrUrl() {
+        const href = window.location.href || '';
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          qrUrlHint.textContent = 'Preenchido automaticamente com o endereço atual desta página. Você pode editar se desejar.';
+          return href;
+        }
+        qrUrlHint.textContent = 'Ambiente local detectado: exibindo link de exemplo editável. Cole o link público da sua cartilha para atualizar o QR Code.';
+        return FALLBACK_URL;
+      }
+
+      function drawQrCode(text) {
+        const value = (text || '').trim() || FALLBACK_URL;
+        const ctx = qrCanvas.getContext('2d');
+        const size = 280;
+        qrCanvas.width = size;
+        qrCanvas.height = size;
+
+        // Fundo branco (quiet zone para leitura perfeita em câmeras)
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        if (typeof window.qrcode === 'function') {
+          try {
+            const qr = window.qrcode(0, 'M');
+            qr.addData(value);
+            qr.make();
+
+            const moduleCount = qr.getModuleCount();
+            const margin = 18;
+            const available = size - margin * 2;
+            const tileSize = available / moduleCount;
+
+            ctx.fillStyle = '#0f172a'; // Azul-marinho bem escuro para alto contraste
+            for (let row = 0; row < moduleCount; row++) {
+              for (let col = 0; col < moduleCount; col++) {
+                if (qr.isDark(row, col)) {
+                  const x = Math.floor(margin + col * tileSize);
+                  const y = Math.floor(margin + row * tileSize);
+                  const w = Math.ceil(tileSize);
+                  const h = Math.ceil(tileSize);
+                  ctx.fillRect(x, y, w, h);
+                }
+              }
+            }
+            return true;
+          } catch (err) {
+            console.error('Erro ao gerar QR Code:', err);
+          }
+        }
+
+        // Mensagem visual elegante caso a biblioteca CDN não tenha carregado (ex.: sem internet)
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(16, 16, size - 32, size - 32);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Conecte-se à internet', size / 2, size / 2 - 8);
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillText('para renderizar o QR Code', size / 2, size / 2 + 14);
+        return false;
+      }
+
+      qrUrlInput.value = getInitialQrUrl();
+      // Aguarda um instante para garantir que a biblioteca CDN esteja pronta
+      window.addEventListener('load', () => {
+        drawQrCode(qrUrlInput.value);
+      });
+      drawQrCode(qrUrlInput.value);
+
+      qrUpdateBtn.addEventListener('click', () => {
+        const val = qrUrlInput.value.trim();
+        if (!val) {
+          showToast('Digite uma URL válida para gerar o QR Code.', 'error');
+          return;
+        }
+        drawQrCode(val);
+        showToast('QR Code atualizado com o novo link!', 'success');
+      });
+
+      qrUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          qrUpdateBtn.click();
+        }
+      });
+
+      // Download do QR Code em PNG
+      qrDownloadBtn.addEventListener('click', () => {
+        try {
+          const dataUrl = qrCanvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = 'qrcode-meus-dados-minhas-regras.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Download do QR Code (PNG) iniciado!', 'success');
+        } catch (err) {
+          showToast('Não foi possível baixar o QR Code neste navegador.', 'error');
+        }
+      });
+
+      // Copiar URL usando document.execCommand('copy') (compatível com iframes)
+      qrCopyBtn.addEventListener('click', () => {
+        const textToCopy = qrUrlInput.value.trim() || FALLBACK_URL;
+        const tempInput = document.createElement('textarea');
+        tempInput.value = textToCopy;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link copiado para a área de transferência!', 'success');
+        } catch (err) {
+          showToast('Não foi possível copiar o link automaticamente.', 'error');
+        }
+        document.body.removeChild(tempInput);
+      });
+    })();
+  </script>
+</body>
+</html>
